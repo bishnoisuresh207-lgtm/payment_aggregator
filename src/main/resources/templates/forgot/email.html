@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"  xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot</title>
+</head>
+<body>
+    <h1>Wellcome</h1>
+    <form th:action="@{/forgot}" method="post">
+        <label for="email">Enter Email</label>
+        <input type="email" name="email"><br><br>
+        <input type="submit" value="Coninue"> 
+    </form>
+    <p th:text="${error}" style="color: red;"></p>
+</body>
+</html>

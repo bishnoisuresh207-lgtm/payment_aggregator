@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Order Detail</title>
+</head>
+
+<body>
+    <div th:replace="~{admin/fragments/navbar :: navbar}"></div>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+            <div class="col-10">
+
+                <div class="container mt-4">
+
+                    <!-- ================= HEADER ================= -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4>
+                            Order #<span th:text="${detail.orderRef}"></span>
+                        </h4>
+
+                        <!-- Order Status Badge -->
+                        <span class="badge" th:text="${detail.orderStatus}" th:classappend="${
+                            detail.orderStatus.name() == 'CREATED' ? ' bg-secondary' :
+                            detail.orderStatus.name() == 'INITIATED' ? ' bg-info' :
+                            detail.orderStatus.name() == 'PAID' ? ' bg-success' :
+                            detail.orderStatus.name() == 'FAILED' ? ' bg-danger' :
+                            detail.orderStatus.name() == 'CANCELLED' ? ' bg-dark' :' bg-light'}">
+                        </span>
+                    </div>
+
+                    <!-- ================= ORDER INFO ================= -->
+                    <div class="card mb-4">
+                        <div class="card-header">Order Information</div>
+                        <div class="card-body row">
+
+                            <div class="col-md-4">
+                                <strong>Order ID:</strong>
+                                <p th:text="${detail.orderId}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Order Token:</strong>
+                                <p th:text="${detail.orderToken}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Amount:</strong>
+                                <p>₹ <span th:text="${detail.amount}"></span></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Merchant:</strong>
+                                <p th:text="${detail.merchantName}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Created At:</strong>
+                                <p th:text="${#temporals.format(detail.orderCreatedAt, 'dd MMM yyyy HH:mm')}"></p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- ================= CUSTOMER INFO ================= -->
+                    <div class="card mb-4">
+                        <div class="card-header">Customer Information</div>
+                        <div class="card-body row">
+
+                            <div class="col-md-4">
+                                <strong>Name:</strong>
+                                <p th:text="${detail.customerName}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Email:</strong>
+                                <p th:text="${detail.customerEmail}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Mobile:</strong>
+                                <p th:text="${detail.customerMobile}"></p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- ================= PAYMENT SECTION ================= -->
+                    <div class="card mb-4" th:if="${detail.paymentId != null}">
+                        <div class="card-header">Payment Details</div>
+                        <div class="card-body row">
+
+                            <div class="col-md-4">
+                                <strong>Payment ID:</strong>
+                                <p th:text="${detail.paymentId}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Mode:</strong>
+                                <p th:text="${detail.paymentMode}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Status:</strong>
+                                <span class="badge" th:text="${detail.paymentStatus}" th:classappend="${
+                                    detail.paymentStatus.name() == 'CREATED' ? ' bg-secondary' :
+                                    detail.paymentStatus.name() == 'AUTHORIZED' ? ' bg-info' :
+                                    detail.paymentStatus.name() == 'CAPTURED' ? ' bg-success' :
+                                    detail.paymentStatus.name() == 'FAILED' ? ' bg-danger' :
+                                    detail.paymentStatus.name() == 'CANCELLED' ? ' bg-dark' :
+                                    detail.paymentStatus.name() == 'EXPIRED' ? ' bg-warning text-dark' :
+                                    detail.paymentStatus.name() == 'REFUNDED' ? ' bg-primary' :' bg-light'}">
+                                </span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Provider Ref:</strong>
+                                <p th:text="${detail.providerReference}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Gateway Order ID:</strong>
+                                <p th:text="${detail.gatewayOrderId}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Captured At:</strong>
+                                <p th:text="${#temporals.format(detail.capturedAt, 'dd MMM yyyy HH:mm')}"></p>
+                            </div>
+
+                            <div class="col-md-6" th:if="${detail.failureReason != null}">
+                                <strong>Failure Reason:</strong>
+                                <p class="text-danger" th:text="${detail.failureReason}"></p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- ================= RECON SECTION ================= -->
+                    <div class="card mb-4" th:if="${detail.reconId != null}">
+                        <div class="card-header">Reconciliation Details</div>
+                        <div class="card-body row">
+
+                            <div class="col-md-4">
+                                <strong>Recon ID:</strong>
+                                <p th:text="${detail.reconId}"></p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Recon Status:</strong>
+                                <span class="badge" th:text="${detail.reconStatus}"
+                                    th:classappend="${detail.reconStatus.name() == 'MATCH' ? ' bg-success' :' bg-danger'}">
+                                </span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Settlement State:</strong>
+                                <span class="badge" th:text="${detail.settlementState}" th:classappend="${
+                                    detail.settlementState.name() == 'READY' ? ' bg-info' :
+                                    detail.settlementState.name() == 'SETTLED' ? ' bg-success' :
+                                    detail.settlementState.name() == 'UNSETTLED' ? ' bg-secondary' :
+                                    detail.settlementState.name() == 'FAILED' ? ' bg-danger' :
+                                    detail.settlementState.name() == 'HOLD' ? ' bg-warning text-dark' :
+                                    detail.settlementState.name() == 'REJECTED' ? ' bg-dark' :' bg-light'}">
+                                </span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>System Amount:</strong>
+                                <p>₹ <span th:text="${detail.systemAmount}"></span></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Bank Amount:</strong>
+                                <p>₹ <span th:text="${detail.reconAmount}"></span></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Difference:</strong>
+                                <p th:classappend="${detail.difference != 0} ? ' text-danger fw-bold' : ''">
+                                    ₹ <span th:text="${detail.difference}"></span>
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- ================= BATCH INFO ================= -->
+                    <div class="card mb-4" th:if="${detail.batchRef != null}">
+                        <div class="card-header">Batch Information</div>
+                        <div class="card-body row">
+
+                            <div class="col-md-4">
+                                <strong>Batch Ref:</strong>
+                                <p th:text="${detail.batchRef}"></p>
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Status:</strong>
+                                <span class="badge" th:text="${detail.batchStatus}" th:classappend="${
+                                    detail.batchStatus.name() == 'IN_PROGRESS' ? ' bg-info' :
+                                    detail.batchStatus.name() == 'COMPLETED' ? ' bg-primary' :
+                                    detail.batchStatus.name() == 'FAILED' ? ' bg-danger' :
+                                    detail.batchStatus.name() == 'RECONCILED' ? ' bg-success' :
+                                    detail.batchStatus.name() == 'SETTLE' ? ' bg-success' :
+                                    detail.batchStatus.name() == 'RECON_REJECTED' ? ' bg-warning text-dark' :
+                                    detail.batchStatus.name() == 'SETTLEMENT_REJECTED' ? ' bg-dark' :' bg-light'}">
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                    <button onclick="history.back()" class="btn btn-secondary mb-3">
+                        Back to Orders
+                    </button>
+
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

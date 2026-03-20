@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Otp Verification</h1>
+    <form th:action="@{/signup/verify}" method="post">
+        <label for="otp">Enter OTP</label>
+        <input type="text" name="otp"><br><br>
+        <input type="submit" value="Verify">
+    </form>
+    <a th:href="@{/signup/verify}">Resend</a><br><br>
+    <p th:text="${error}" style="color: red;"></p>
+</body>
+
+</html>

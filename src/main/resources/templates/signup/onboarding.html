@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>On Borading</h1>
+    <form th:action="@{/merchant/updateBusiness}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${csrf}" />
+        <label for="businessName">Enter business Name</label>
+        <input type="text" name="businessName"><br><br>
+        <label for="address">Enter Address</label>
+        <input type="text" name="address"><br><br>
+        <label for="mobile">Enter Mobile Number</label>
+        <input type="text" name="mobile"><br><br>
+        <label for="businessType">Business Type</label>
+        <select name="businessType">
+            <option value="" selected disabled>-- Select Business Type --</option>
+            <th:block th:each="bt : ${businessType}">
+                <option th:value="${bt}" th:text="${bt}"></option>
+            </th:block>
+        </select><br><br>
+        <label for="businessCategory">Business Category</label>
+        <select name="businessCategory">
+            <option selected disabled>-- Select Business Category --</option>
+            <th:block th:each="bc : ${businessCategory}">
+                <option th:value="${bc}" th:text="${bc}"></option>
+            </th:block>
+        </select><br><br>
+
+        <input type="submit" value="Registration">
+    </form>
+</body>
+
+</html>

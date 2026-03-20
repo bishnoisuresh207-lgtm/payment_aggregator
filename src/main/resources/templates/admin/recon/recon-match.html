@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Recon matching</title>
+
+</head>
+
+<body>
+    <!-- Nav -->
+    <div th:replace="~{admin/fragments/navbar :: navbar}"></div>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+            <div class="col-10">
+                <div th:if="${message}" class="alert alert-danger">
+                    <span th:text="${message}"></span>
+                </div>
+
+                <form th:action="@{/admin/recon/matching}" method="post">
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <select name="reconBatch" id="batchSelect" class="form-select" required onchange="showBatchDetails()">
+                                <option value="" selected disabled>--- Select Batch ---</option>
+                                <th:block th:each="batch : ${batches}">
+                                    <option th:value="${batch.batchId}" th:data-totalRecords="${batch.totalRecords}"
+                                        th:data-matchedCount="${batch.matchedCount}"
+                                        th:data-bankOnlyCount="${batch.bankOnlyCount}"
+                                        th:data-amountMismatchCount="${batch.amountMismatchCount}"
+                                        th:data-statusMismatchCount="${batch.statusMismatchCount}"
+                                        th:data-duplicateCount="${batch.duplicateCount}"
+                                        th:data-batchRef="${batch.batchRef}"
+                                        th:data-channel="${batch.channel.channelName}"
+                                        th:data-status="${batch.batchStatus}"
+                                        th:data-totalAmount="${#numbers.formatDecimal(batch.totalAmount,1,2)}"
+                                        th:data-matchAmount="${#numbers.formatDecimal(batch.matchAmount,1,2)}"
+                                        th:data-settlementDate="${#temporals.format(batch.settlementDate, 'dd-MM-yyyy')}"
+                                        th:text="${batch.batchRef + ' -  ₹ ' + #numbers.formatDecimal(batch.totalAmount, 1, 2)}">
+                                    </option>
+                                </th:block>
+                            </select>
+                        </div>
+                        <div class="col text-center">
+                            <div class="row">
+                                <div class="col-8">
+                                    <select name="statement" id="statementSelect" class="form-select" required
+                                        onchange="showStatementDetails()">
+                                        <option value="" selected disabled>--- Select Nodal statement ---</option>
+                                        <th:block th:each="statement : ${statement}">
+                                            <option th:value="${statement.id}"
+                                                th:data-statementRef="${statement.statementRef}"
+                                                th:data-txnRefNumber="${statement.txnRefNumber}"
+                                                th:data-amount="${statement.amount}"
+                                                th:data-nodalDate="${statement.nodalDate}"
+                                                th:data-description="${statement.description}"
+                                                th:data-status="${statement.status}"
+                                                th:data-state="${statement.settlementState}"
+                                                th:data-channel="${statement.channel.channelName}"
+                                                th:text="${statement.statementRef +' -  ₹  ' + #numbers.formatDecimal(statement.amount, 1, 2)}">
+                                            </option>
+                                        </th:block>
+                                    </select>
+                                </div>
+                                <div class="col-4">
+                                    <button id="submitBtn" type="submit" class="btn btn-primary"
+                                        style="display:none;">Reconciliation</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+
+                <!-- Batch Details Card  -->
+                <div class="row ">
+                    <div class="col-md-6">
+                        <div id="batchDetails" class="card mt-4 shadow-sm" style="display: none;">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Batch Details</h5>
+                            </div>
+
+                            <div class="card-body">
+
+                                <!-- Basic Info -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Batch Ref:</strong>
+                                        <div id="detailBatchRef"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Channel:</strong>
+                                        <div id="detailChannel"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Status:</strong>
+                                        <div id="detailStatus"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Settlement Date:</strong>
+                                        <div id="detailSettlementDate"></div>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <!-- Record Counts -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Total Records:</strong>
+                                        <div id="detailTotalRecords"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Matched Count:</strong>
+                                        <div id="detailMatched"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Bank Only:</strong>
+                                        <div id="detailBankOnly"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Duplicate Count:</strong>
+                                        <div id="detailDuplicate"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Amount Mismatch:</strong>
+                                        <div id="detailAmountMismatch"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Status Mismatch:</strong>
+                                        <div id="detailStatusMismatch"></div>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <!-- Amount Info -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Total Amount:</strong>
+                                        ₹ <span id="detailTotalAmount"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Matched Amount:</strong>
+                                        ₹ <span id="detailMatchAmount"></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div id="statementDetails" class="card mt-4 shadow-sm" style="display:none;">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">Statement Details</h5>
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Statement Ref:</strong>
+                                        <div id="detailStatementRef"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Channel:</strong>
+                                        <div id="detailStatementChannel"></div>
+                                    </div>
+
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Status:</strong>
+                                        <span id="detailStatementStatus" class="badge"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <strong>Nodal Date:</strong>
+                                        <div id="detailNodalDate"></div>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>State:</strong>
+                                        <span id="state" class="badge"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Txn Ref Number:</strong>
+                                        <div id="detailTxnRef"></div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <strong>Amount:</strong>
+                                        ₹ <span id="detailStatementAmount"></span>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <strong>Description:</strong>
+                                        <div id="detailDescription"></div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+</body>
+<script>
+    function checkSubmitButton() {
+        const batchSelect = document.getElementById("batchSelect");
+        const statementSelect = document.getElementById("statementSelect");
+        const submitBtn = document.getElementById("submitBtn");
+
+        if (batchSelect.value && statementSelect.value) {
+            submitBtn.style.display = "inline-block"; // show button
+        } else {
+            submitBtn.style.display = "none"; // hide button
+        }
+    }
+
+    function showBatchDetails() {
+        const select = document.getElementById("batchSelect");
+        const option = select.options[select.selectedIndex];
+        if (!option.value) return;
+
+        document.getElementById("detailBatchRef").innerText = option.dataset.batchref;
+        document.getElementById("detailChannel").innerText = option.dataset.channel;
+        document.getElementById("detailStatus").innerText = option.dataset.status;
+        document.getElementById("detailTotalRecords").innerText = option.dataset.totalrecords;
+        document.getElementById("detailMatched").innerText = option.dataset.matchedcount;
+        document.getElementById("detailBankOnly").innerText = option.dataset.bankonlycount;
+        document.getElementById("detailAmountMismatch").innerText = option.dataset.amountmismatchcount;
+        document.getElementById("detailStatusMismatch").innerText = option.dataset.statusmismatchcount;
+        document.getElementById("detailDuplicate").innerText = option.dataset.duplicatecount;
+        document.getElementById("detailTotalAmount").innerText = option.dataset.totalamount;
+        document.getElementById("detailMatchAmount").innerText = option.dataset.matchamount;
+        document.getElementById("detailSettlementDate").innerText = option.dataset.settlementdate;
+
+        document.getElementById("batchDetails").style.display = "block";
+
+        checkSubmitButton(); 
+    }
+
+    function showStatementDetails() {
+        const select = document.getElementById("statementSelect");
+        const option = select.options[select.selectedIndex];
+        if (!option.value) return;
+
+        document.getElementById("detailStatementRef").innerText = option.dataset.statementref;
+        document.getElementById("detailTxnRef").innerText = option.dataset.txnrefnumber;
+        document.getElementById("detailStatementAmount").innerText = option.dataset.amount;
+        document.getElementById("detailNodalDate").innerText = option.dataset.nodaldate;
+        document.getElementById("detailStatementChannel").innerText = option.dataset.channel;
+        document.getElementById("detailDescription").innerText = option.dataset.description;
+        const state = option.dataset.state || "N/A";
+        const stateEl = document.getElementById("state");
+
+        stateEl.innerText = state;
+        stateEl.className = "badge " +
+            (state === "SETTLED" ? "bg-success" :
+                state === "READY" ? "bg-warning text-dark" :
+                    state === "FAILED" ? "bg-danger" :
+                        state === "UNSETTLED" ? "bg-secondary" :
+                            "bg-dark");
+
+
+        // Status Badge Color
+        const status = option.dataset.status;
+        const statusEl = document.getElementById("detailStatementStatus");
+        statusEl.innerText = status;
+        statusEl.className = "badge " +
+            (status === "CREDIT" ? "bg-success" :
+                status === "DEBIT" ? "bg-primary" :
+                    "bg-secondary");
+
+        document.getElementById("statementDetails").style.display = "block";
+
+        checkSubmitButton();
+    }
+
+</script>
+
+
+</html>

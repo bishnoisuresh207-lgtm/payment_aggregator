@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Merchant Details</title>
+</head>
+
+<body>
+    <!-- Nav -->
+    <div th:replace="~{admin/fragments/navbar :: navbar}"></div>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}" class="col-2"></div>
+
+            <div class="col-10 mt-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 th:text="${merchant.businessName}"></h4>
+                        <span class="badge me-2"
+                            th:classappend="${merchant.kycStatus.name() == 'PENDING' ? 'bg-warning' : merchant.kycStatus.name() == 'VERIFIED' ? 'bg-success' :'bg-danger'}"
+                            th:text="'KYC : ' + ${merchant.kycStatus}"></span>
+                        <span class="badge me-2"
+                            th:classappend="${merchant.bankStatus.name() == 'PENDING' ? 'bg-warning' : merchant.bankStatus.name() == 'VERIFIED' ?  'bg-success' :'bg-danger'}"
+                            th:text="'BANK : ' + ${merchant.bankStatus}">
+                        </span>
+                        <span class="badge me-2"
+                            th:classappend="${merchant.onboardingStatus.name() == 'PENDING' ? 'bg-warning' : merchant.onboardingStatus.name() == 'VERIFIED' ? 'bg-success' : 'bg-danger'}"
+                            th:text="'Merchant Configuration : '+${merchant.onboardingStatus}"></span>
+                        <span class="badge me-2" th:if="${merchant.merchantStatus != null}"
+                            th:classappend="${merchant.merchantStatus.name() == 'ACTIVE' ? 'bg-primary' : merchant.merchantStatus.name() == 'SUSPENDED' ? 'bg-secondary' : 'bg-danger'}"
+                            th:text="${merchant.merchantStatus}"></span>
+                    </div>
+                </div>
+
+                <!-- Business Details -->
+                <div class="card mb-3">
+                    <div class="card-header fw-bold">Business Details</div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Business Name</th>
+                                <td th:text="${merchant.businessName}"></td>
+                            </tr>
+                            <tr>
+                                <th>Category</th>
+                                <td th:text="${merchant.businessCategory}"></td>
+                            </tr>
+                            <tr>
+                                <th>Type</th>
+                                <td th:text="${merchant.businessType}"></td>
+                            </tr>
+                            <tr>
+                                <th>Mobile</th>
+                                <td th:text="${merchant.mobile}"></td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td th:text="${merchant.email}"></td>
+                            </tr>
+                            <tr>
+                                <th>Address</th>
+                                <td th:text="${merchant.address}"></td>
+                            </tr>
+                            <tr>
+                                <th>Applied At</th>
+                                <td th:text="${#temporals.format(merchant.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
+                            </tr>
+                            <tr th:if="${merchant.onboardingStatus.name() == 'REJECTED'}">
+                                <th>Rejected At</th>
+                                <td
+                                    th:text="${#temporals.format(merchant.onboardingDecisionAt, 'dd MMM yyyy, hh:mm a')}">
+                            </tr>
+                            <tr th:if="${merchant.onboardingStatus.name() == 'REJECTED'}">
+                                <th>Rejected By</th>
+                                <td th:text="${merchant.onboardingDecisionBy}"></td>
+                            </tr>
+                            <tr th:if="${merchant.onboardingStatus.name() == 'REJECTED'}">
+                                <th>Rejection Reason</th>
+                                <td class="text-danger fw-semibold" th:text="${merchant.onboardingRejectionReason}">
+                            </tr>
+                            <tr th:if="${merchant.onboardingStatus.name() == 'REJECTED'}">
+                                <th>Status</th>
+                                <td><span class="badge bg-danger" th:text="${merchant.onboardingStatus}"></span></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- KYC Details -->
+                <div class="card mb-3">
+                    <div class="card-header fw-bold">KYC Details</div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Aadhaar</th>
+                                <td><span th:text="${merchant.aadhaarMasked}"></span>
+                                    <i class="fa-solid fa-eye ms-2 text-primary" style="cursor:pointer"
+                                        data-bs-toggle="modal" data-bs-target="#aadhaarModal"
+                                        title="View Aadhaar Card Document">
+                                    </i>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>PAN</th>
+                                <td><span th:text="${merchant.panMasked}"></span>
+                                    <i class="fa-solid fa-eye ms-2 text-primary" style="cursor:pointer"
+                                        data-bs-toggle="modal" data-bs-target="#panModal" title="View PAN Document">
+                                    </i>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>GST</th>
+                                <td><span th:text="${merchant.gstMasked}"></span>
+                                    <i class="fa-solid fa-eye ms-2 text-primary" style="cursor:pointer"
+                                        data-bs-toggle="modal" data-bs-target="#gstModal" title="View GST Document">
+                                    </i>
+                                </td>
+                            </tr>
+                            <tr th:if="${merchant.kycStatus.name() == 'VERIFIED'}">
+                                <th>Verified By</th>
+                                <td th:text="${merchant.kycDecisionBy}"></td>
+                            </tr>
+                            <tr th:if="${merchant.kycStatus.name() == 'VERIFIED'}">
+                                <th>Verified At</th>
+                                <td th:text="${#temporals.format(merchant.kycDecisionAt, 'dd MMM yyyy, hh:mm a')}">
+                                </td>
+                            </tr>
+                            <tr th:if="${merchant.kycStatus.name() == 'REJECTED'}">
+                                <th>Rejected By</th>
+                                <td th:text="${merchant.kycDecisionBy}"></td>
+                            </tr>
+                            <tr th:if="${merchant.kycStatus.name() == 'REJECTED'}">
+                                <th>Rejected At</th>
+                                <td th:text="${#temporals.format(merchant.kycDecisionAt, 'dd MMM yyyy, hh:mm a')}">
+                                </td>
+                            </tr>
+                            <tr th:if="${merchant.kycStatus.name() == 'REJECTED'}">
+                                <th>Rejection Reason</th>
+                                <td class="text-danger fw-semibold" th:text="${merchant.kycRejectionReason}">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td><span class="badge me-2"
+                                        th:classappend="${merchant.kycStatus.name() == 'PENDING' ? 'bg-warning' : merchant.kycStatus.name() == 'VERIFIED' ? 'bg-success' :'bg-danger'}"
+                                        th:text="${merchant.kycStatus}"></span></td>
+                            </tr>
+                        </table>
+
+                        <div th:if="${merchant.kycStatus.name() == 'PENDING'}">
+                            <a th:href="@{/admin/merchant/kyc/verify(id=${merchant.merchantId})}"
+                                class="btn btn-success">Verify KYC</a>
+
+                            <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#kycReject"> Reject
+                                KYC</button>
+                        </div>
+                    </div>
+
+
+                    <!--  BANK DETAILS -->
+                    <div class="card mb-3">
+                        <div class="card-header fw-bold">Bank Details</div>
+                        <div class="card-body">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Account Holder</th>
+                                    <td th:text="${merchant.accountHolderName}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Account Number</th>
+                                    <td th:text="${merchant.accountNumberMasked}"></td>
+                                </tr>
+                                <tr>
+                                    <th>IFSC</th>
+                                    <td th:text="${merchant.ifsc}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Bank Name</th>
+                                    <td th:text="${merchant.bankName}"></td>
+                                </tr>
+                                <tr th:if="${merchant.bankStatus.name() == 'VERIFIED'}">
+                                    <th>Verified By</th>
+                                    <td th:text="${merchant.bankDecisionBy}"></td>
+                                </tr>
+                                <tr th:if="${merchant.bankStatus.name() == 'VERIFIED'}">
+                                    <th>Verified At</th>
+                                    <td th:text="${#temporals.format(merchant.bankDecisionAt, 'dd MMM yyyy, hh:mm a')}">
+                                    </td>
+                                </tr>
+                                <tr th:if="${merchant.bankStatus.name() == 'REJECTED'}">
+                                    <th>Rejected By</th>
+                                    <td th:text="${merchant.bankDecisionBy}"></td>
+                                </tr>
+                                <tr th:if="${merchant.bankStatus.name() == 'REJECTED'}">
+                                    <th>Rejected At</th>
+                                    <td th:text="${#temporals.format(merchant.bankDecisionAt, 'dd MMM yyyy, hh:mm a')}">
+                                    </td>
+                                </tr>
+                                <tr th:if="${merchant.bankStatus.name() == 'REJECTED'}">
+                                    <th>Rejection Reason</th>
+                                    <td class="text-danger fw-semibold" th:text="${merchant.bankRejectionReason}">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Status</th>
+                                    <td><span class="badge me-2"
+                                            th:classappend="${merchant.bankStatus.name() == 'PENDING' ? 'bg-warning' : merchant.bankStatus.name() == 'VERIFIED' ?  'bg-success' :'bg-danger'}"
+                                            th:text="${merchant.bankStatus}">
+                                        </span></td>
+                                </tr>
+                            </table>
+
+                            <div th:if="${merchant.bankStatus.name() == 'PENDING'}">
+                                <a th:href="@{/admin/merchant/bank/verify(id=${merchant.merchantId})}"
+                                    class="btn btn-success">Verify Bank</a>
+                                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#bankReject">
+                                    Reject Bank</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Merchant Configuration -->
+                    <div class="card mb-3" th:if="${merchant.onboardingStatus.name() == 'VERIFIED'}">
+                        <div class="card-header fw-bold">Merchant Configuration</div>
+                        <div class="card-body">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Merchant Code</th>
+                                    <td th:text="${merchant.merchantCode}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Commission Type</th>
+                                    <td th:text="${merchant.commissionType}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Commission Value</th>
+                                    <td th:text="${merchant.commissionValue}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Settlement Cycle</th>
+                                    <td th:text="${merchant.settlementCycle}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Verified At</th>
+                                    <td th:text="${#temporals.format(merchant.activatedAt,'dd MMM yyyy, hh:mm a')}">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th th:if="${merchant.merchantStatus.name() == 'ACTIVE'}">Activated At</th>
+                                    <th th:if="${merchant.merchantStatus.name() == 'SUSPENDED'}">Suspended At</th>
+                                    <th th:if="${merchant.merchantStatus.name() == 'BLOCKED'}">Blocked At</th>
+                                    <td th:text="${#temporals.format(merchant.actionAt,'dd MMM yyyy,hh:mm a')}">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th th:if="${merchant.merchantStatus.name() == 'ACTIVE'}">Activated By</th>
+                                    <th th:if="${merchant.merchantStatus.name() == 'SUSPENDED'}">Suspended By</th>
+                                    <th th:if="${merchant.merchantStatus.name() == 'BLOCKED'}">Blocked By</th>
+                                    <td th:text="${merchant.actionBy}"></td>
+                                </tr>
+                                <tr
+                                    th:if="${merchant.merchantStatus.name() == 'BLOCKED' or merchant.merchantStatus.name() == 'SUSPENDED'}">
+                                    <th>Reason</th>
+                                    <td class="text-danger fw-semibold" th:text="${merchant.actionReason}"></td>
+                                </tr>
+
+                                <tr>
+                                    <th>Status</th>
+                                    <td><span class="badge me-2" th:if="${merchant.merchantStatus != null}"
+                                            th:classappend="${merchant.merchantStatus.name() == 'ACTIVE' ? 'bg-success' : merchant.merchantStatus.name() == 'SUSPENDED' ? 'bg-secondary' : 'bg-danger'}"
+                                            th:text="${merchant.merchantStatus}"></span>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <button type="button" class="btn btn btn-outline-primary me-2" onclick="showConfigForm()">
+                                <i class="fa-solid fa-pen-to-square"></i> Update
+                            </button>
+                            <a th:href="@{/admin/merchant/active(id=${merchant.merchantId})}"
+                                th:if="${merchant.merchantStatus.name() != 'ACTIVE'}"
+                                class="btn btn-primary me-2">Active</a>
+                            <button th:if="${merchant.merchantStatus.name() != 'SUSPENDED'}" data-bs-toggle="modal"
+                                data-bs-target="#suspendReason" class="btn btn-secondary me-2">Suspended</button>
+                            <button th:if="${merchant.merchantStatus.name() != 'BLOCKED'}" data-bs-toggle="modal"
+                                data-bs-target="#blockReason" class="btn btn-danger">Block</a>
+
+                        </div>
+                    </div>
+
+                    <div class="card mb-3" id="merchantConfigForm"
+                        th:classappend="${merchant.kycStatus.name() == 'VERIFIED'and merchant.bankStatus.name() == 'VERIFIED' and merchant.onboardingStatus.name() == 'PENDING' ? '' : 'd-none'}">
+                        <div class="card-header fw-bold">Merchant Configuration</div>
+                        <div class="card-body">
+
+                            <form th:action="@{/admin/merchant/verify}" method="post">
+
+                                <input type="hidden" name="merchantCode" th:value="${merchant.merchantCode}" />
+                                <input type="hidden" name="id" th:value="${merchant.merchantId}">
+                                <div class="mb-2">
+                                    <label>Commission Type</label>
+                                    <select class="form-control" name="commissionType">
+                                        <option th:selected="${merchant.settlementCycle == null}" disabled>-- Select
+                                            Commission Type --</option>
+                                        <option th:each="type : ${commissionType}" th:value="${type}" th:text="${type}"
+                                            th:selected="${merchant.settlementCycle}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Commission Value</label>
+                                    <input type="number" step="0.01" class="form-control"
+                                        th:value="${merchant.commissionValue}" name="commissionValue" />
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Settlement Cycle</label>
+                                    <select class="form-control" name="settlementCycle">
+                                        <option th:selected="${merchant.settlementCycle==null}" disabled>-- Select
+                                            Settlement Cycle --</option>
+                                        <option th:each="cycle : ${settlementCycle}" th:value="${cycle}"
+                                            th:text="${cycle}" th:selected="${merchant.settlementCycle}"></option>
+                                    </select>
+                                </div>
+
+                                <button type="submit" id="approveMerchantButton" class="btn btn-primary">Approve
+                                    Merchant</button>
+                                <button type="button" id="rejectMerchantButton" class="btn btn-danger"
+                                    data-bs-toggle="modal" data-bs-target="#merchantReject">
+                                    Reject Merchant</button>
+                                <button type="button" id="merchantConfigCancel" class="btn btn-secondary d-none"
+                                    onclick="hideConfigForm()">Cancel</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Model -->
+    <!-- Pan Card Document -->
+    <div class="modal fade" id="panModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">PAN Card</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img th:src="${merchant.panDocumentUrl != null ? '/upload/' + merchant.panDocumentUrl : '/images/fileNotFound.jpg'}"
+                        class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aadhaar Card Document -->
+    <div class="modal fade" id="aadhaarModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Aadhaar Card</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img th:src="${merchant.aadhaarDocumentUrl != null ? '/upload/' + merchant.aadhaarDocumentUrl : '/images/fileNotFound.jpg'}"
+                        alt="Aadhaar Document" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Gst Document -->
+    <div class="modal fade" id="gstModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">GST Card</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img th:src="${merchant.gstDocumentUrl != null ? '/upload/' + merchant.gstDocumentUrl : '/images/fileNotFound.jpg'}"
+                        class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- KYC Reject Reason -->
+    <div class="modal fade" id="kycReject" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject KYC</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/admin/merchant/kyc/reject}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="merchantId" th:value="${merchant.merchantId}">
+                        <label for="RejectionReason">Rejection Reason</label>
+                        <textarea name="RejectionReason" class="form-control" rows="4" required
+                            placeholder="Enter KYC rejection reason"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-danger">
+                            Reject KYC
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bank Reject Reason -->
+    <div class="modal fade" id="bankReject" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject Bank</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/admin/merchant/bank/reject}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="merchantId" th:value="${merchant.merchantId}">
+                        <label for="RejectionReason">Rejection Reason</label>
+                        <textarea name="RejectionReason" class="form-control" rows="4" required
+                            placeholder="Enter Bank rejection reason"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-danger">
+                            Reject Bank
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Merchant Reject Reason -->
+    <div class="modal fade" id="merchantReject" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Merchant Reject</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/admin/merchant/reject}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="merchantId" th:value="${merchant.merchantId}">
+                        <label for="rejectionReason">Rejection Reason</label>
+                        <textarea name="rejectionReason" class="form-control" rows="4" required
+                            placeholder="Enter Merchant rejection reason"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-danger">
+                            Reject Merchant
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Suspend Reason -->
+    <div class="modal fade" id="suspendReason" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Merchant Suspend Reason</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/admin/merchant/suspend}" method="post">
+                    <div class="modal-body">
+                        <label for="rejectionReason">Reason</label>
+                        <input type="hidden" name="merchantId" th:value="${merchant.merchantId}">
+                        <textarea name="rejectionReason" class="form-control" rows="4" required
+                            placeholder="Enter Merchant Suspend reason"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-danger">
+                            Suspend Merchant
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Block Reason -->
+    <div class="modal fade" id="blockReason" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Merchant Block Reason</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/admin/merchant/block}" method="post">
+                    <div class="modal-body">
+                        <label for="rejectionReason">Reason</label>
+                        <input type="hidden" name="merchantId" th:value="${merchant.merchantId}">
+                        <textarea name="rejectionReason" class="form-control" rows="4" required
+                            placeholder="Enter Merchant Block reason"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-danger">
+                            Block Merchant
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+</body>
+<script>
+    function showConfigForm() {
+        document.getElementById('merchantConfigForm').classList.remove('d-none');
+        document.getElementById('merchantConfigCancel').classList.remove('d-none');
+        document.getElementById('rejectMerchantButton').classList.add('d-none');
+        document.getElementById('approveMerchantButton').innerText = 'Update Merchant';
+        document.getElementById('merchantConfigForm').scrollIntoView({ behavior: "smooth" });
+    }
+    function hideConfigForm() {
+        document.getElementById('merchantConfigForm').classList.add('d-none');
+    }
+</script>
+
+</html>

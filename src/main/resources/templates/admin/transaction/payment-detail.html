@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Payment Detail</title>
+</head>
+
+<body>
+    <div th:replace="~{admin/fragments/navbar :: navbar}"></div>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+            <div class="col-10">
+                <div class="container mt-4">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4>
+                            Payment #<span th:text="${payment.paymentId}"></span>
+                        </h4>
+                        
+                    </div>
+
+                    <!-- Basic Info Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">Basic Information</div>
+                        <div class="card-body row">
+                            <div class="col-md-4">
+                                <strong>Order Ref:</strong>
+                                <p th:text="${payment.orderRef}"></p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Merchant:</strong>
+                                <p th:text="${payment.merchantName}"></p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Amount:</strong>
+                                <p>₹ <span th:text="${payment.amount}"></span></p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Payment Mode:</strong>
+                                <p th:text="${payment.paymentMode}"></p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Created At:</strong>
+                                <p th:text="${#temporals.format(payment.createdAt, 'dd MMM yyyy HH:mm')}"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="card mb-4">
+                        <div class="card-header">Lifecycle Timeline</div>
+                        <div class="card-body">
+
+                            <ul class="list-group">
+
+                                <li class="list-group-item">
+                                    Order Created :
+                                    <span th:text="${#temporals.format(payment.createdAt, 'dd MMM yyyy HH:mm')}"></span>
+                                </li>
+
+                                <li class="list-group-item" th:if="${payment.capturedAt != null}">
+                                    Payment Captured :
+                                    <span
+                                        th:text="${#temporals.format(payment.capturedAt, 'dd MMM yyyy HH:mm')}"></span>
+                                </li>
+
+                                <li class="list-group-item" th:if="${payment.reconciledAt != null}">
+                                    Reconciled :
+                                    <span
+                                        th:text="${#temporals.format(payment.reconciledAt, 'dd MMM yyyy HH:mm')}"></span>
+                                </li>
+
+                                <li class="list-group-item" th:if="${payment.settledAt != null}">
+                                    Settled :
+                                    <span th:text="${#temporals.format(payment.settledAt, 'dd MMM yyyy HH:mm')}"></span>
+                                </li>
+
+                            </ul>
+
+                        </div>
+                    </div>
+
+                    <!-- Reconciliation Info -->
+                    <div class="card mb-4">
+                        <div class="card-header">Reconciliation Details</div>
+                        <div class="card-body row">
+
+                            <div class="col-md-6">
+                                <strong>Recon Status:</strong>
+                                <p th:text="${payment.reconStatus}"></p>
+                            </div>
+
+                            <div class="col-md-6" th:if="${payment.reconciledAt != null}">
+                                <strong>Reconciled At:</strong>
+                                <p th:text="${#temporals.format(payment.reconciledAt, 'dd MMM yyyy HH:mm')}"></p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Settlement Info -->
+                    <div class="card mb-4">
+                        <div class="card-header">Settlement Details</div>
+                        <div class="card-body row">
+
+                            <div class="col-md-6">
+                                <strong>Settlement Status:</strong>
+                                <p th:text="${payment.settlementStatus}"></p>
+                            </div>
+
+                            <div class="col-md-6" th:if="${payment.settledAt != null}">
+                                <strong>Settled At:</strong>
+                                <p th:text="${#temporals.format(payment.settledAt, 'dd MMM yyyy HH:mm')}"></p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Technical Info (Collapsible) -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <a class="text-decoration-none" data-bs-toggle="collapse" href="#techInfo">
+                                Technical Details
+                            </a>
+                        </div>
+
+                        <div id="techInfo" class="collapse">
+                            <div class="card-body row">
+
+                                <div class="col-md-6" th:if="${payment.providerReference !=null}">
+                                    <strong>Provider Ref:</strong>
+                                    <p th:text="${payment.providerReference}"></p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <strong>Gateway Order Id:</strong>
+                                    <p th:text="${payment.gatewayOrderId}"></p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <strong>Retry Count:</strong>
+                                    <p th:text="${payment.retryCount}"></p>
+                                </div>
+
+                                <div class="col-md-6" th:if="${payment.failureReason != null}">
+                                    <strong>Failure Reason:</strong>
+                                    <p th:text="${payment.failureReason}"></p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="history.back()" class="btn btn-secondary mb-3">
+                        Back to Payments
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Payment-List</title>
+</head>
+
+<body>
+    <div>
+        <aside class="col-2 sidebar border-end p-3 vh-100 sticky-top" th:fragment="sidebar">
+            <h6 class="text-muted">MAIN MENU</h6>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/viewMerchant}">Merchants</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link d-flex justify-content-between align-items-center" data-bs-toggle="collapse"
+                        href="#transactionSubmenu" role="button" aria-expanded="false">
+                        Transactions
+                    </a>
+
+                    <div class="collapse" id="transactionSubmenu">
+                        <ul class="nav flex-column ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/order}">Orders</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/transaction/payment}">Payments</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/transaction/recon}">Reconciled</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/transaction/batches}">Batches</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/transaction/refund}">Refund</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Settlements</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link d-flex justify-content-between align-items-center" data-bs-toggle="collapse"
+                        href="#reconSubMenu" role="button" aria-expanded="false">
+                        Reconciliation
+                    </a>
+                    <div class="collapse" id="reconSubMenu">
+                        <ul class="nav flex-column ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/recon/matching}">Nodal Recon matching</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/recon/batches}">Reconciled batches</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/recon/uploadRecon}">Upload Recon file</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/recon/uploadNodalStatement}">Upload Nodal
+                                    Statement</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Reports</a>
+                </li>
+
+                <li class="nav-item mt-2">
+                    <a class="nav-link text-danger" th:href="@{/logout}">Logout</a>
+                </li>
+
+            </ul>
+
+        </aside>
+    </div>
+
+</body>
+
+</html>

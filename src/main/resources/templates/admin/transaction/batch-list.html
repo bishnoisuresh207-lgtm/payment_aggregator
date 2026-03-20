@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Batches</title>
+
+</head>
+
+<body>
+    <!-- Nav -->
+    <div th:replace="~{admin/fragments/navbar :: navbar}"></div>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+            <div class="col-10 mt-2">
+
+                <div>
+                    <div class="container">
+                        <div class="row">
+                            <div class="col">
+                                <button class="btn btn-secondary dropdown-toggle float-end" type="button"
+                                    id="filterStatus" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Status
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="filterStatus">
+                                    <li><a class="dropdown-item" th:href="@{/admin/transaction/batches(date=${date})}"
+                                            th:classappend="${currentStatus == null ? 'bg-primary' : ''}">All
+                                            batches</a></li>
+                                    <li th:each="status : ${status}">
+                                        <a class="dropdown-item"
+                                            th:href="@{/admin/transaction/batches(status=${status},date=${date})}"
+                                            th:classappend="${status==currentStatus ? 'bg-primary': ''}"
+                                            th:text="${status}"></a>
+                                    </li>
+                                </ul>
+                                <p th:if="${#lists.isEmpty(batches)}" class="text-center text-muted mt-2">No betch found
+                                    for <span th:text="${#temporals.format(date, 'MMMM yyyy')}"></span></p>
+                                <p th:if="${!#lists.isEmpty(batches)}" class="text-center"
+                                    th:text="${#temporals.format(date, 'MMMM yyyy')}"></p>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <table class="table text-center mt-2" th:if="${!#lists.isEmpty(batches)}">
+                        <tr>
+                            <th>Batch Refrence</th>
+                            <th>channel</th>
+                            <th>Total Trasaction</th>
+                            <th>Total Amount</th>
+                            <th>Match Trasaction</th>
+                            <th>Match Amount</th>
+                            <th>MisMatch Transaction</th>
+                            <th>Settlement Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        <tr th:each="b :${batches}">
+                            <td th:text="${b.batchRef}"></td>
+                            <td th:text="${b.channelName}"></td>
+                            <td th:text="${b.totalRecords}"></td>
+                            <td th:text="${b.totalAmount}"></td>
+                            <td th:text="${b.matchAmount}"></td>
+
+                            <td th:text="${b.matchedCount}"></td>
+                            <td th:text="${b.mismatchCount}"></td>
+                            <td th:text="${#temporals.format(b.settlementDate, 'dd MMM yyyy')}"></td>
+                            <td>
+                                <span class="badge" th:text="${b.batchStatus}" th:classappend="${
+                                b.batchStatus.name() == 'IN_PROGRESS' ? ' bg-info' :
+                                b.batchStatus.name() == 'COMPLETED' ? ' bg-primary' :
+                                b.batchStatus.name() == 'FAILED' ? ' bg-danger' :
+                                b.batchStatus.name() == 'RECONCILED' ? ' bg-success' :
+                                b.batchStatus.name() == 'SETTLE' ? ' bg-dark' :
+                                b.batchStatus.name() == 'RECON_REJECTED' ? ' bg-warning text-dark' :
+                                b.batchStatus.name() == 'SETTLEMENT_REJECTED' ? ' bg-secondary' :' bg-light'}">
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${b.batchStatus.name()=='FAILED'}"><i
+                                        class="fa-solid fa-eye text-muted"></i></span>
+                                <span th:if="${b.batchStatus.name()!='FAILED'}"><a
+                                        th:href="@{/admin/transaction/recon('batch'=${b.batchId})}"><i
+                                            class="fa-solid fa-eye"></i></a> </span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="row">
+                    <div class="col-6"><a
+                            th:href="@{/admin/transaction/batches(status=${currentStatus},date=${date},step='prev')}"><i
+                                class="fas fa-arrow-left ms-3"></i></a></div>
+                    <div class="col-6"><a
+                            th:href="@{/admin/transaction/batches(status=${currentStatus},date=${date},step='next')}"><i
+                                class="fas fa-arrow-right float-end me-3"></a></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</body>
+
+</html>
